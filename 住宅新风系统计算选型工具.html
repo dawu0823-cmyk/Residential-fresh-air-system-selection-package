@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>住宅新风系统计算选型工具</title>
+<style>
+:root {
+  --blue-50: #eff6ff; --blue-100: #dbeafe; --blue-200: #bfdbfe; --blue-600: #2563eb; --blue-700: #1d4ed8; --blue-800: #1e40af;
+  --green-50: #f0fdf4; --green-100: #dcfce7; --green-600: #16a34a; --green-700: #15803d;
+  --red-50: #fef2f2; --red-100: #fee2e2; --red-600: #dc2626; --red-700: #b91c1c;
+  --amber-50: #fffbeb; --amber-100: #fef3c7; --amber-600: #d97706; --amber-700: #b45309;
+  --indigo-50: #eef2ff; --indigo-100: #e0e7ff; --indigo-600: #4f46e5; --indigo-700: #4338ca;
+  --purple-50: #faf5ff; --purple-100: #f3e8ff; --purple-700: #7c3aed;
+  --teal-50: #f0fdfa; --teal-100: #ccfbf1; --teal-700: #0f766e;
+  --cyan-50: #ecfeff; --cyan-100: #cffafe; --cyan-700: #0e7490;
+  --slate-50: #f8fafc; --slate-100: #f1f5f9; --slate-200: #e2e8f0; --slate-300: #cbd5e1; --slate-400: #94a3b8; --slate-500: #64748b; --slate-600: #475569; --slate-700: #334155; --slate-800: #1e293b;
+  --radius: 8px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; background: linear-gradient(135deg, var(--slate-50), var(--blue-50)); color: var(--slate-800); line-height: 1.6; min-height: 100vh; }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+header { background: white; border-bottom: 1px solid var(--slate-200); box-shadow: 0 1px 3px rgba(0,0,0,0.05); padding: 16px 0; }
+header h1 { font-size: 1.5rem; color: var(--blue-800); }
+header p { font-size: 0.85rem; color: var(--slate-500); margin-top: 4px; }
+main { padding: 24px 0; }
+footer { background: white; border-top: 1px solid var(--slate-200); padding: 16px 0; text-align: center; font-size: 0.75rem; color: var(--slate-500); margin-top: 32px; }
+
+/* Cards */
+.card { background: white; border-radius: var(--radius); border: 1px solid var(--slate-200); margin-bottom: 20px; overflow: hidden; }
+.card-header { padding: 16px 20px 8px; }
+.card-header h2 { font-size: 1.1rem; font-weight: 700; }
+.card-header-row { display: flex; align-items: center; justify-content: space-between; }
+.card-content { padding: 8px 20px 20px; }
+
+/* Form */
+.form-section { margin-bottom: 20px; }
+.form-section h3 { font-size: 0.85rem; font-weight: 600; color: var(--slate-600); margin-bottom: 12px; }
+.form-grid { display: grid; gap: 12px; }
+.form-grid-2 { grid-template-columns: repeat(2, 1fr); }
+.form-grid-3 { grid-template-columns: repeat(3, 1fr); }
+.form-grid-4 { grid-template-columns: repeat(4, 1fr); }
+.form-grid-5 { grid-template-columns: repeat(5, 1fr); }
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+.form-group label { font-size: 0.8rem; font-weight: 500; color: var(--slate-700); }
+.form-group input, .form-group select { padding: 8px 10px; border: 1px solid var(--slate-300); border-radius: 6px; font-size: 0.85rem; outline: none; transition: border-color 0.2s; }
+.form-group input:focus, .form-group select:focus { border-color: var(--blue-600); box-shadow: 0 0 0 2px rgba(37,99,235,0.1); }
+.hint { font-size: 0.72rem; color: var(--slate-400); margin-top: 6px; }
+
+/* Buttons */
+.btn { padding: 10px 24px; border: none; border-radius: 6px; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+.btn-primary { background: var(--blue-600); color: white; }
+.btn-primary:hover { background: var(--blue-700); }
+.btn-outline { background: white; border: 1px solid var(--slate-300); color: var(--slate-700); }
+.btn-outline:hover { background: var(--slate-50); }
+.btn-indigo { border-color: var(--indigo-600); color: var(--indigo-700); }
+.btn-green { border-color: var(--green-600); color: var(--green-700); }
+
+/* Results */
+.results { display: none; }
+.results.visible { display: block; }
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.stat-box { background: var(--blue-50); border-radius: 8px; padding: 12px; text-align: center; }
+.stat-box .label { font-size: 0.78rem; color: var(--blue-600); }
+.stat-box .value { font-size: 1.3rem; font-weight: 700; color: var(--blue-800); margin-top: 4px; }
+
+/* Table */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--slate-100); }
+th { background: var(--slate-50); font-weight: 600; color: var(--slate-600); white-space: nowrap; }
+td { color: var(--slate-700); }
+
+/* Badges */
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 0.72rem; font-weight: 500; }
+.badge-green { background: var(--green-100); color: var(--green-700); }
+.badge-amber { background: var(--amber-100); color: var(--amber-700); }
+.badge-red { background: var(--red-100); color: var(--red-700); }
+.badge-blue { background: var(--blue-100); color: var(--blue-700); }
+.badge-slate { background: var(--slate-100); color: var(--slate-600); }
+
+/* Strategy cards */
+.strategy-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.strategy-card { padding: 14px; border-radius: 8px; border: 1px solid; }
+.strategy-card h4 { font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
+.strategy-card p { font-size: 0.82rem; }
+.sc-spring { background: var(--green-50); border-color: var(--green-100); }
+.sc-spring h4 { color: var(--green-700); }
+.sc-summer { background: var(--red-50); border-color: var(--red-100); }
+.sc-summer h4 { color: var(--red-700); }
+.sc-autumn { background: var(--amber-50); border-color: var(--amber-100); }
+.sc-autumn h4 { color: var(--amber-700); }
+.sc-winter { background: var(--blue-50); border-color: var(--blue-100); }
+.sc-winter h4 { color: var(--blue-700); }
+
+/* Advice list */
+.advice-list { list-style: none; }
+.advice-list li { padding: 6px 0; font-size: 0.85rem; display: flex; align-items: flex-start; gap: 8px; }
+.advice-list li::before { content: "•"; font-weight: bold; flex-shrink: 0; }
+.risk-list li { background: white; border: 1px solid var(--red-100); border-radius: 6px; padding: 8px 12px; margin-bottom: 6px; }
+.risk-list li::before { content: ""; }
+
+/* Tabs / Views */
+.view { display: none; }
+.view.active { display: block; }
+.action-bar { display: flex; gap: 10px; margin-bottom: 16px; }
+
+/* Note */
+.note { font-size: 0.72rem; color: var(--slate-400); background: var(--slate-100); padding: 4px 10px; border-radius: 4px; }
+
+/* Canvas */
+canvas { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+/* Separator */
+.separator { border: none; border-top: 1px solid var(--slate-200); margin: 20px 0; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .form-grid-4, .form-grid-5 { grid-template-columns: repeat(2, 1fr); }
+  .form-grid-3 { grid-template-columns: repeat(2, 1fr); }
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .strategy-grid { grid-template-columns: 1fr; }
+}
+
+/* Print styles */
+@media print {
+  body { background: white !important; font-size: 10pt !important; }
+  header, footer, .action-bar, .btn, .print-hide { display: none !important; }
+  .card { box-shadow: none !important; border: 1px solid #ddd !important; page-break-inside: avoid; margin-bottom: 12px; }
+  .results { display: block !important; }
+  @page { size: A4; margin: 12mm; }
+  table { font-size: 8pt !important; }
+  th, td { padding: 4px 6px !important; }
+  .stat-grid { grid-template-columns: repeat(4, 1fr); }
+  canvas { max-width: 100% !important; page-break-inside: avoid; }
+  .strategy-grid { grid-template-columns: repeat(2, 1fr); }
+  .print-show { display: block !important; }
+}
+.print-show { display: none; }
+</style>
+</head>
+<body>
+
+<header class="print-hide">
+  <div class="container">
+    <h1>🏠 住宅新风系统计算选型工具</h1>
+    <p>根据房间参数和环境条件，智能计算新风设备选型及运行建议（离线版）</p>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Main View -->
+  <div id="mainView" class="view active">
+    <!-- Input Form -->
+    <div class="card print-hide">
+      <div class="card-header"><h2 style="color:var(--blue-700)">📝 输入参数</h2></div>
+      <div class="card-content">
+        <form id="inputForm">
+          <div class="form-section">
+            <h3>基本信息</h3>
+            <div class="form-grid form-grid-4">
+              <div class="form-group">
+                <label>预定安装位置</label>
+                <select id="installLocation">
+                  <option value="equipment_platform">设备平台</option>
+                  <option value="kitchen">厨房</option>
+                  <option value="bathroom">卫生间</option>
+                  <option value="living_room">客厅</option>
+                  <option value="dining_room">餐厅</option>
+                  <option value="balcony">阳台</option>
+                  <option value="bedroom">卧室</option>
+                  <option value="hallway">走廊/过道</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>所在城市</label>
+                <select id="cityId"></select>
+              </div>
+              <div class="form-group">
+                <label>楼层位置</label>
+                <select id="floor"></select>
+              </div>
+              <div class="form-group">
+                <label>系统类型</label>
+                <select id="channelType">
+                  <option value="dual">双通道（全热交换）</option>
+                  <option value="single">单通道（单向流）</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>房间参数</h3>
+            <div class="form-grid form-grid-3">
+              <div class="form-group">
+                <label>服务房间面积 (m²)</label>
+                <input type="number" id="roomArea" value="80" min="10" max="300">
+              </div>
+              <div class="form-group">
+                <label>层高 (m)</label>
+                <input type="number" id="roomHeight" value="2.8" min="2.4" max="4.5" step="0.1">
+              </div>
+              <div class="form-group">
+                <label>常住人数</label>
+                <input type="number" id="occupants" value="3" min="1" max="15">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>四季室内设定温度 (°C)</h3>
+            <div class="form-grid form-grid-4">
+              <div class="form-group"><label style="color:var(--green-600)">🌱 春季</label><input type="number" id="springTemp" value="22" min="16" max="28"></div>
+              <div class="form-group"><label style="color:var(--red-600)">☀️ 夏季</label><input type="number" id="summerTemp" value="26" min="20" max="30"></div>
+              <div class="form-group"><label style="color:var(--amber-600)">🍂 秋季</label><input type="number" id="autumnTemp" value="22" min="16" max="28"></div>
+              <div class="form-group"><label style="color:var(--blue-600)">❄️ 冬季</label><input type="number" id="winterTemp" value="20" min="16" max="26"></div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>四季室内设定湿度 (%RH)</h3>
+            <div class="form-grid form-grid-4">
+              <div class="form-group"><label style="color:var(--green-600)">🌱 春季</label><input type="number" id="springRH" value="50" min="20" max="70"></div>
+              <div class="form-group"><label style="color:var(--red-600)">☀️ 夏季</label><input type="number" id="summerRH" value="55" min="20" max="70"></div>
+              <div class="form-group"><label style="color:var(--amber-600)">🍂 秋季</label><input type="number" id="autumnRH" value="50" min="20" max="70"></div>
+              <div class="form-group"><label style="color:var(--blue-600)">❄️ 冬季</label><input type="number" id="winterRH" value="40" min="20" max="70"></div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>围护结构参数（系统自动补充，可调整）</h3>
+            <div class="form-grid form-grid-5">
+              <div class="form-group">
+                <label>传热系数 W/(m²·K)</label>
+                <input type="number" id="envelopeU" value="1.5" min="0.3" max="3.0" step="0.1">
+              </div>
+              <div class="form-group">
+                <label>渗透风ACH</label>
+                <input type="number" id="infiltration" value="0.3" min="0.05" max="1.0" step="0.05">
+              </div>
+              <div class="form-group">
+                <label>人员活动强度</label>
+                <select id="activityLevel" onchange="updateMoisture()">
+                  <option value="40">静坐休息 (40g/h)</option>
+                  <option value="60" selected>轻度活动 (60g/h)</option>
+                  <option value="100">中度活动 (100g/h)</option>
+                  <option value="150">重度活动 (150g/h)</option>
+                  <option value="custom">自定义</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>散湿量 (g/h·人)</label>
+                <input type="number" id="moisture" value="60" min="30" max="200">
+              </div>
+              <div class="form-group">
+                <label>外窗面积 (m²)</label>
+                <input type="number" id="windowArea" value="12" min="2" max="40" step="0.5">
+              </div>
+            </div>
+            <p class="hint">* 传热系数：节能建筑0.8-1.5，普通1.5-2.5 | 渗透风：密封好0.1-0.3，一般0.3-0.5 | 散湿量：静坐40，轻度60，中度100，重度(运动/烹饪)150g/h</p>
+          </div>
+
+          <button type="submit" class="btn btn-primary">开始计算选型</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Print Header -->
+    <div class="print-show" style="text-align:center;margin-bottom:16px;">
+      <h1 style="font-size:1.3rem;">住宅新风系统计算选型报告</h1>
+      <p style="font-size:0.8rem;color:#666;" id="printDate"></p>
+    </div>
+
+    <!-- Results -->
+    <div id="results" class="results">
+      <div class="action-bar print-hide">
+        <button class="btn btn-outline btn-indigo" onclick="showCalcProcess()">📐 查看计算过程</button>
+        <button class="btn btn-outline btn-green" onclick="window.print()">🖨️ 打印PDF</button>
+      </div>
+
+      <div class="card" style="border-color:var(--blue-200)">
+        <div class="card-header"><h2 style="color:var(--blue-700)">📊 计算基础数据</h2></div>
+        <div class="card-content"><div class="stat-grid" id="statsGrid"></div></div>
+      </div>
+
+      <div class="card" style="border-color:var(--indigo-100)">
+        <div class="card-header"><h2 style="color:var(--indigo-700)">📅 逐月室内外参数与运行策略</h2></div>
+        <div class="card-content"><div class="table-wrap" id="monthlyTable"></div></div>
+      </div>
+
+      <div class="card" style="border-color:var(--amber-100)">
+        <div class="card-header"><h2 style="color:var(--amber-700)">🔄 季节运行策略分析</h2></div>
+        <div class="card-content"><div class="strategy-grid" id="strategyGrid"></div></div>
+      </div>
+
+      <div class="card" style="border-color:var(--cyan-200)">
+        <div class="card-header"><h2 style="color:var(--cyan-700)">📈 焓湿图 - 空气处理过程可视化</h2></div>
+        <div class="card-content">
+          <canvas id="psychChart" width="800" height="500"></canvas>
+          <div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:0.72rem;color:var(--slate-500)">
+            <span>• 蓝色实线：饱和曲线(φ=100%)</span>
+            <span>• 虚线：等相对湿度线(20%/40%/60%/80%)</span>
+            <span>• 箭头：空气处理过程(室外→送风→室内)</span>
+            <span>• 绿色实线：舒适区边界(φ=60%)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:var(--blue-200)">
+        <div class="card-header">
+          <div class="card-header-row">
+            <h2 style="color:var(--blue-700)">📋 设备选型推荐</h2>
+            <span class="note">※ 排名不分先后</span>
+          </div>
+        </div>
+        <div class="card-content"><div class="table-wrap" id="deviceTable"></div></div>
+      </div>
+
+      <div class="card" style="border-color:var(--purple-100)">
+        <div class="card-header"><h2 style="color:var(--purple-700)">⚡ 能耗分析</h2></div>
+        <div class="card-content"><ul class="advice-list" id="energyList"></ul></div>
+      </div>
+
+      <div class="card" style="border-color:var(--indigo-100)">
+        <div class="card-header"><h2 style="color:var(--indigo-700)">⚙️ 运行建议</h2></div>
+        <div class="card-content"><ul class="advice-list" id="operationList"></ul></div>
+      </div>
+
+      <div class="card" style="border-color:var(--teal-100)">
+        <div class="card-header"><h2 style="color:var(--teal-700)">📐 安装建议</h2></div>
+        <div class="card-content"><ul class="advice-list" id="installList"></ul></div>
+      </div>
+
+      <div class="card" style="border-color:var(--amber-100)">
+        <div class="card-header"><h2 style="color:var(--amber-700)">🔧 维护保养建议</h2></div>
+        <div class="card-content"><ul class="advice-list" id="maintenanceList"></ul></div>
+      </div>
+
+      <hr class="separator">
+
+      <div class="card" style="border-color:var(--red-100);background:rgba(254,242,242,0.3)">
+        <div class="card-header"><h2 style="color:var(--red-700)">🚨 风险点提示</h2></div>
+        <div class="card-content"><ul class="advice-list risk-list" id="riskList"></ul></div>
+      </div>
+
+      <hr class="separator">
+
+      <div class="card" style="border-color:var(--slate-200)">
+        <div class="card-header"><h2 style="color:var(--slate-700)">📖 国家规范与参数要求</h2></div>
+        <div class="card-content"><div class="table-wrap" id="standardsTable"></div></div>
+      </div>
+    </div>
+
+    <div id="placeholder" class="print-hide" style="text-align:center;padding:60px 0;color:var(--slate-400)">
+      <p style="font-size:1.1rem">请填写上方参数后点击"开始计算选型"</p>
+      <p style="font-size:0.85rem;margin-top:8px">系统将根据您的输入条件自动计算推荐设备及运行方案</p>
+    </div>
+  </div>
+
+  <!-- Calc Process View -->
+  <div id="calcView" class="view">
+    <div class="action-bar print-hide">
+      <button class="btn btn-outline" onclick="showMain()">← 返回结果</button>
+      <button class="btn btn-outline btn-green" onclick="window.print()">🖨️ 打印PDF</button>
+    </div>
+    <div class="print-show" style="text-align:center;margin-bottom:16px;">
+      <h1 style="font-size:1.3rem;">住宅新风系统计算选型 - 计算过程</h1>
+      <p style="font-size:0.8rem;color:#666;" id="printDate2"></p>
+    </div>
+    <div id="calcProcessContent"></div>
+  </div>
+</main>
+
+<footer class="print-hide">
+  <div class="container">
+    <p>住宅新风计算选型工具（离线版） | 计算结果仅供参考，实际选型请咨询专业暖通工程师</p>
+  </div>
+</footer>
+
+<script>
+// ============ CLIMATE DATA ============
+const cityDB = {
+  harbin:{name:'哈尔滨',province:'黑龙江',lat:45.75,alt:142,temp:[-18.3,-14.2,-3.5,7.8,15.6,21.2,23.8,22.1,14.8,5.2,-5.8,-15.1],rh:[72,68,55,48,52,68,76,78,68,58,65,72],ah:[0.8,1.0,2.0,3.2,5.8,10.8,14.2,13.2,7.8,3.5,1.8,0.9]},
+  changchun:{name:'长春',province:'吉林',lat:43.88,alt:237,temp:[-16.5,-12.8,-2.5,8.2,15.8,20.8,23.2,21.5,14.2,5.8,-4.5,-13.8],rh:[70,65,52,46,50,66,75,77,66,55,62,70],ah:[0.9,1.1,2.1,3.4,5.6,10.2,13.8,12.8,7.2,3.6,2.0,1.0]},
+  shenyang:{name:'沈阳',province:'辽宁',lat:41.8,alt:43,temp:[-12.5,-8.5,1.5,11.2,18.5,23.2,25.8,24.5,18.2,9.5,-1.2,-10.2],rh:[68,62,50,48,52,65,76,78,65,55,60,68],ah:[1.2,1.5,2.5,4.2,7.0,11.5,15.8,14.8,8.5,4.2,2.2,1.3]},
+  beijing:{name:'北京',province:'北京',lat:39.93,alt:31,temp:[-3.7,-0.7,6.4,14.8,21.2,25.8,27.5,26.2,20.8,13.5,4.8,-1.8],rh:[44,44,40,38,45,58,72,75,60,52,50,45],ah:[1.8,2.0,2.8,4.0,7.2,12.2,16.5,15.8,9.5,5.2,3.0,2.0]},
+  tianjin:{name:'天津',province:'天津',lat:39.13,alt:3,temp:[-3.2,-0.2,6.8,15.2,21.5,26.2,28.0,26.8,21.2,14.0,5.2,-1.5],rh:[50,48,42,40,48,60,74,76,62,55,52,50],ah:[2.0,2.2,3.0,4.5,7.8,13.0,17.2,16.5,10.0,5.5,3.2,2.2]},
+  jinan:{name:'济南',province:'山东',lat:36.68,alt:52,temp:[-1.2,2.5,9.2,16.8,23.2,27.5,28.2,27.0,22.5,15.8,7.5,0.8],rh:[52,48,42,38,48,58,72,75,62,55,55,52],ah:[2.2,2.5,3.2,4.5,8.5,13.5,17.0,16.2,10.5,6.0,3.5,2.3]},
+  xian:{name:'西安',province:'陕西',lat:34.27,alt:398,temp:[-0.5,3.2,9.5,15.8,21.5,26.2,28.0,26.5,20.8,14.2,6.5,0.5],rh:[62,58,55,52,55,58,68,72,72,68,65,62],ah:[2.5,2.8,3.8,5.5,8.8,12.8,16.2,15.5,10.8,6.5,3.8,2.6]},
+  shanghai:{name:'上海',province:'上海',lat:31.17,alt:4,temp:[4.2,5.5,9.8,15.5,20.8,25.2,29.2,29.5,25.2,19.5,12.8,6.2],rh:[72,72,72,70,70,78,76,76,72,68,68,68],ah:[3.8,4.2,5.5,7.8,10.8,16.0,19.5,19.8,14.5,9.5,6.2,4.2]},
+  nanjing:{name:'南京',province:'江苏',lat:32.0,alt:9,temp:[2.5,4.8,9.8,16.2,21.8,25.8,28.8,28.5,23.8,17.5,10.5,4.2],rh:[70,68,68,66,68,76,78,78,72,68,68,68],ah:[3.2,3.8,5.2,7.5,11.0,16.2,19.8,19.5,13.2,8.5,5.5,3.5]},
+  hangzhou:{name:'杭州',province:'浙江',lat:30.23,alt:42,temp:[4.5,6.2,10.5,16.8,22.2,25.8,29.5,29.2,24.8,18.8,12.2,5.8],rh:[74,74,74,72,72,80,76,76,74,70,70,70],ah:[4.0,4.5,5.8,8.5,11.8,16.8,19.8,19.5,14.2,9.5,6.2,4.2]},
+  wuhan:{name:'武汉',province:'湖北',lat:30.62,alt:23,temp:[3.5,5.8,11.2,17.5,22.8,26.5,29.8,29.5,24.5,18.2,11.2,5.0],rh:[74,72,70,70,72,78,76,76,72,70,72,74],ah:[3.8,4.2,5.8,8.8,12.5,17.2,20.5,20.2,13.8,9.0,5.8,4.0]},
+  changsha:{name:'长沙',province:'湖南',lat:28.2,alt:45,temp:[5.2,7.2,12.0,18.2,23.2,26.8,30.2,29.8,25.5,19.5,12.8,6.8],rh:[78,76,76,74,74,80,74,76,72,72,74,76],ah:[4.5,5.0,6.5,9.5,13.2,17.8,20.2,19.8,14.0,9.8,6.5,4.8]},
+  chengdu:{name:'成都',province:'四川',lat:30.67,alt:506,temp:[5.8,8.2,12.5,17.5,22.0,24.8,26.5,26.2,22.0,17.0,11.5,6.8],rh:[82,78,72,70,72,78,80,80,80,80,80,82],ah:[4.8,5.2,6.2,8.5,11.5,15.2,17.5,17.2,13.2,9.5,6.8,5.0]},
+  chongqing:{name:'重庆',province:'重庆',lat:29.58,alt:259,temp:[7.5,9.8,14.2,19.2,23.5,26.5,29.5,30.2,25.2,19.5,13.5,8.8],rh:[80,76,72,72,74,78,74,72,76,78,80,82],ah:[5.2,5.8,7.0,9.8,13.2,17.0,19.5,18.8,14.5,10.5,7.2,5.5]},
+  guangzhou:{name:'广州',province:'广东',lat:23.13,alt:11,temp:[13.8,14.5,18.2,22.5,26.2,28.5,29.5,29.2,27.5,24.2,19.5,15.0],rh:[68,76,80,82,82,82,80,80,76,68,64,62],ah:[6.5,7.8,10.5,14.0,17.5,20.8,21.5,21.2,18.5,13.0,9.0,6.8]},
+  shenzhen:{name:'深圳',province:'广东',lat:22.55,alt:18,temp:[15.2,15.8,19.0,23.2,26.5,28.8,29.8,29.5,28.2,25.5,21.2,16.5],rh:[68,76,80,82,82,82,80,80,76,68,64,62],ah:[7.0,8.2,11.0,14.5,18.0,21.2,22.0,21.8,19.0,13.8,9.8,7.2]},
+  kunming:{name:'昆明',province:'云南',lat:25.02,alt:1892,temp:[8.5,10.5,13.8,17.2,19.8,20.5,20.2,20.0,18.5,15.5,11.5,8.2],rh:[58,52,48,52,62,72,78,78,76,74,68,62],ah:[4.0,4.2,4.8,6.5,9.0,11.0,12.0,11.8,10.5,8.2,5.8,4.2]},
+  lhasa:{name:'拉萨',province:'西藏',lat:29.67,alt:3650,temp:[-2.0,1.2,5.5,9.2,13.5,17.2,16.8,16.2,14.5,9.0,3.2,-1.5],rh:[22,22,25,30,38,52,62,62,55,38,28,22],ah:[1.0,1.2,1.8,2.5,3.8,6.5,7.8,7.5,5.8,3.0,1.5,1.0]},
+  urumqi:{name:'乌鲁木齐',province:'新疆',lat:43.78,alt:919,temp:[-14.5,-11.2,-1.5,10.5,17.8,22.5,25.2,23.8,17.5,8.2,-2.5,-11.8],rh:[78,75,65,48,42,38,38,40,45,58,72,78],ah:[1.0,1.2,2.2,3.8,5.5,6.8,7.8,7.5,5.5,3.5,2.0,1.1]},
+  fuzhou:{name:'福州',province:'福建',lat:26.08,alt:84,temp:[11.2,11.8,14.5,19.5,24.0,27.2,29.8,29.5,27.0,22.5,17.5,12.5],rh:[72,76,78,78,78,80,76,76,72,66,66,68],ah:[5.8,6.5,8.0,11.0,14.8,18.5,20.5,20.2,16.8,11.5,8.0,6.0]}
+};
+
+// ============ DEVICE DATABASE ============
+const deviceDB = [
+  {brand:'松下(Panasonic)',country:'中国/日本',series:'FY-E系列',model:'FY-E15PMA',type:'全热交换',vol:150,eff:77,noise:27,power:42,dim:'590×490×270',access:'下方',filter:'HEPA+活性炭',price:'4000-6000'},
+  {brand:'松下(Panasonic)',country:'中国/日本',series:'FY-E系列',model:'FY-E25PMA',type:'全热交换',vol:250,eff:78,noise:31,power:68,dim:'780×540×290',access:'下方',filter:'HEPA+活性炭',price:'6000-8000'},
+  {brand:'松下(Panasonic)',country:'中国/日本',series:'FY-E系列',model:'FY-E35PMA',type:'全热交换',vol:350,eff:80,noise:34,power:110,dim:'980×580×310',access:'侧面',filter:'HEPA+活性炭+纳米水离子',price:'8000-12000'},
+  {brand:'远大',country:'中国',series:'SC系列',model:'SC250',type:'全热交换',vol:250,eff:80,noise:32,power:75,dim:'800×550×300',access:'侧面',filter:'H13 HEPA+静电除尘',price:'8000-12000'},
+  {brand:'远大',country:'中国',series:'SC系列',model:'SC500',type:'全热交换',vol:500,eff:82,noise:38,power:165,dim:'1150×630×340',access:'侧面',filter:'H13 HEPA+静电除尘+活性炭',price:'15000-20000'},
+  {brand:'大金',country:'中国/日本',series:'VAM系列',model:'VAM150HV',type:'全热交换',vol:150,eff:76,noise:28,power:45,dim:'600×500×280',access:'下方',filter:'HEPA+光触媒',price:'5000-7000'},
+  {brand:'大金',country:'中国/日本',series:'VAM系列',model:'VAM250HV',type:'全热交换',vol:250,eff:78,noise:32,power:78,dim:'810×555×300',access:'下方',filter:'HEPA+光触媒',price:'7000-10000'},
+  {brand:'大金',country:'中国/日本',series:'Desica系列',model:'DK-350DX',type:'直膨除湿新风',vol:350,eff:82,noise:36,power:850,dim:'1100×650×380',access:'侧面',filter:'HEPA+光触媒+除湿',price:'25000-35000',dehumid:true},
+  {brand:'美的',country:'中国',series:'XFXT系列',model:'XFXT-150',type:'全热交换',vol:150,eff:73,noise:30,power:48,dim:'610×495×275',access:'下方',filter:'H11 HEPA+活性炭',price:'3000-5000'},
+  {brand:'美的',country:'中国',series:'XFXT系列',model:'XFXT-250',type:'全热交换',vol:250,eff:75,noise:33,power:80,dim:'820×545×295',access:'下方',filter:'H11 HEPA+活性炭',price:'5000-7000'},
+  {brand:'美的',country:'中国',series:'XFXT系列',model:'XFXT-350',type:'全热交换',vol:350,eff:76,noise:37,power:130,dim:'1010×595×315',access:'侧面',filter:'H13 HEPA+活性炭',price:'7000-10000'},
+  {brand:'海尔',country:'中国',series:'HQR系列',model:'HQR-250',type:'全热交换',vol:250,eff:74,noise:33,power:78,dim:'790×535×290',access:'下方',filter:'H11 HEPA+活性炭',price:'4000-6000'},
+  {brand:'格力',country:'中国',series:'FHBQ系列',model:'FHBQ-D3.5',type:'全热交换',vol:350,eff:75,noise:37,power:128,dim:'1005×598×318',access:'侧面',filter:'H13 HEPA+活性炭',price:'6000-9000'},
+  {brand:'兰舍',country:'中国',series:'ERV系列',model:'ERV-250',type:'全热交换',vol:250,eff:76,noise:31,power:70,dim:'790×535×288',access:'下方',filter:'H13 HEPA+活性炭',price:'6000-8000'},
+  {brand:'兰舍',country:'中国',series:'ERV系列',model:'ERV-350',type:'全热交换',vol:350,eff:78,noise:34,power:115,dim:'985×580×308',access:'侧面',filter:'H13 HEPA+活性炭+光触媒',price:'8000-12000'},
+  {brand:'造梦者(Dream Maker)',country:'德国',series:'DM系列',model:'DM-F2500',type:'全热交换',vol:250,eff:82,noise:29,power:65,dim:'780×530×285',access:'下方',filter:'H13 HEPA+活性炭+负离子',price:'10000-15000'},
+  {brand:'造梦者(Dream Maker)',country:'德国',series:'DM系列',model:'DM-F3500',type:'全热交换',vol:350,eff:84,noise:32,power:105,dim:'980×575×305',access:'侧面',filter:'H13 HEPA+活性炭+负离子',price:'15000-20000'},
+  {brand:'曼瑞德(Menred)',country:'德国',series:'NEC系列',model:'NEC-250',type:'全热交换',vol:250,eff:80,noise:30,power:68,dim:'790×540×290',access:'下方',filter:'H13 HEPA+活性炭',price:'8000-12000'},
+  {brand:'博乐(Blauberg)',country:'德国',series:'Freshbox系列',model:'FB-E300',type:'全热交换',vol:300,eff:85,noise:31,power:90,dim:'900×560×300',access:'侧面',filter:'H13 HEPA+活性炭',price:'13000-18000'},
+  {brand:'霍尼韦尔(Honeywell)',country:'美国',series:'ERV系列',model:'ERV-250A',type:'全热交换',vol:250,eff:78,noise:31,power:72,dim:'800×545×295',access:'下方',filter:'H13 HEPA+活性炭',price:'7000-10000'},
+  {brand:'霍尼韦尔(Honeywell)',country:'美国',series:'ERV系列',model:'ERV-350A',type:'全热交换',vol:350,eff:80,noise:34,power:118,dim:'995×590×315',access:'侧面',filter:'H13 HEPA+活性炭+光触媒',price:'10000-14000'},
+  {brand:'布朗(Broan)',country:'美国',series:'HRV系列',model:'HRV-350',type:'全热交换',vol:350,eff:78,noise:35,power:120,dim:'1000×590×315',access:'侧面',filter:'H13 HEPA+活性炭',price:'9000-13000'},
+  {brand:'三菱电机',country:'日本',series:'Lossnay系列',model:'LGH-15RVX',type:'全热交换',vol:150,eff:79,noise:26,power:40,dim:'580×480×265',access:'下方',filter:'HEPA+活性炭',price:'5000-7000'},
+  {brand:'三菱电机',country:'日本',series:'Lossnay系列',model:'LGH-25RVX',type:'全热交换',vol:250,eff:81,noise:30,power:67,dim:'780×530×285',access:'下方',filter:'HEPA+活性炭+等离子',price:'8000-12000'},
+  {brand:'三菱电机',country:'日本',series:'Lossnay系列',model:'LGH-35RVX',type:'全热交换',vol:350,eff:83,noise:33,power:108,dim:'975×575×305',access:'侧面',filter:'H13 HEPA+活性炭+等离子',price:'12000-16000'},
+  {brand:'东芝',country:'日本',series:'VN系列',model:'VN-M250HV',type:'全热交换',vol:250,eff:78,noise:29,power:65,dim:'785×528×282',access:'下方',filter:'HEPA+活性炭+负离子',price:'7000-10000'},
+  {brand:'日立',country:'日本',series:'KPI系列',model:'KPI-252',type:'全热交换',vol:250,eff:77,noise:30,power:70,dim:'790×535×288',access:'下方',filter:'HEPA+活性炭',price:'6000-9000'},
+  // DX dehumid units
+  {brand:'松下',country:'中国/日本',series:'FY-DX系列',model:'FY-DX250',type:'直膨除湿新风',vol:250,eff:78,noise:35,power:680,dim:'950×600×350',access:'侧面',filter:'HEPA+除湿+再热',price:'18000-25000',dehumid:true},
+  {brand:'三菱电机',country:'日本',series:'Lossnay-DX系列',model:'LGH-DX250',type:'直膨除湿新风',vol:250,eff:80,noise:34,power:720,dim:'980×620×360',access:'侧面',filter:'HEPA+除湿+再热+等离子',price:'22000-30000',dehumid:true},
+  {brand:'远大',country:'中国',series:'DX系列',model:'DX-350',type:'直膨除湿新风',vol:350,eff:82,noise:37,power:950,dim:'1100×650×380',access:'侧面',filter:'H13 HEPA+静电除尘+除湿',price:'25000-35000',dehumid:true},
+  {brand:'曼瑞德(Menred)',country:'德国',series:'NEC-DX系列',model:'NEC-DX300',type:'直膨除湿新风',vol:300,eff:83,noise:35,power:780,dim:'1000×620×360',access:'侧面',filter:'H13 HEPA+除湿+再热',price:'28000-38000',dehumid:true},
+  // 上海源知电器
+  {brand:'源知电器(YuanZhi)',country:'中国',series:'YZ-DX系列',model:'YZ-DX150',type:'直膨除湿新风',vol:150,eff:75,noise:32,power:520,dim:'850×550×320',access:'侧面',filter:'H13 HEPA+除湿+再热',price:'15000-20000',dehumid:true},
+  {brand:'源知电器(YuanZhi)',country:'中国',series:'YZ-DX系列',model:'YZ-DX250',type:'直膨除湿新风',vol:250,eff:78,noise:34,power:720,dim:'980×600×350',access:'侧面',filter:'H13 HEPA+除湿+再热+活性炭',price:'20000-28000',dehumid:true},
+  {brand:'源知电器(YuanZhi)',country:'中国',series:'YZ-DX系列',model:'YZ-DX350',type:'直膨除湿新风',vol:350,eff:80,noise:36,power:950,dim:'1100×650×380',access:'侧面',filter:'H13 HEPA+除湿+再热+活性炭+负离子',price:'28000-38000',dehumid:true},
+  {brand:'源知电器(YuanZhi)',country:'中国',series:'YZ-ERV系列',model:'YZ-ERV250',type:'全热交换',vol:250,eff:79,noise:30,power:72,dim:'790×540×290',access:'下方',filter:'H13 HEPA+活性炭',price:'7000-10000'},
+  {brand:'源知电器(YuanZhi)',country:'中国',series:'YZ-ERV系列',model:'YZ-ERV350',type:'全热交换',vol:350,eff:81,noise:33,power:110,dim:'985×580×310',access:'侧面',filter:'H13 HEPA+活性炭+光触媒',price:'10000-14000'},
+  // Single flow
+  {brand:'松下',country:'中国/日本',series:'FV-WS系列',model:'FV-WS10',type:'单向流',vol:100,eff:0,noise:24,power:18,dim:'380×340×190',access:'下方',filter:'HEPA+初效',price:'2000-3000'},
+  {brand:'松下',country:'中国/日本',series:'FV-WS系列',model:'FV-WS20',type:'单向流',vol:200,eff:0,noise:29,power:38,dim:'540×440×240',access:'下方',filter:'HEPA+初效',price:'3000-4500'},
+  {brand:'远大',country:'中国',series:'SF系列',model:'SF-120',type:'单向流',vol:120,eff:0,noise:25,power:22,dim:'400×350×200',access:'下方',filter:'H13 HEPA+静电除尘',price:'3000-5000'},
+  {brand:'霍尼韦尔',country:'美国',series:'Fresh系列',model:'Fresh-150',type:'单向流',vol:150,eff:0,noise:26,power:25,dim:'440×375×215',access:'下方',filter:'H11 HEPA+活性炭',price:'3000-5000'},
+  {brand:'三菱电机',country:'日本',series:'VL系列',model:'VL-100',type:'单向流',vol:100,eff:0,noise:23,power:16,dim:'370×330×185',access:'下方',filter:'HEPA+初效',price:'2500-4000'}
+];
+
+const nationalStandards = [
+  {code:'GB/T 18883-2022',name:'室内空气质量标准',req:'新风量≥30m³/(h·人)；CO₂≤1000ppm；PM2.5≤75μg/m³；相对湿度30%-60%'},
+  {code:'GB 50736-2012',name:'民用建筑供暖通风与空气调节设计规范',req:'住宅换气次数≥0.5次/h；夏季室内26°C/60%RH；冬季18-22°C/30-60%RH'},
+  {code:'GB 50189-2015',name:'公共建筑节能设计标准',req:'全热交换效率≥60%；新风系统能效比COP≥3.0'},
+  {code:'JGJ/T 440-2018',name:'住宅新风系统技术标准',req:'新风量取换气次数法和人员法较大值；噪声≤35dB(A)'},
+  {code:'GB/T 21087-2020',name:'空气-空气能量回收装置',req:'全热交换效率≥70%（冬季）；显热效率≥75%；漏风率≤3%'},
+  {code:'GB 50325-2020',name:'民用建筑工程室内环境污染控制标准',req:'甲醛≤0.07mg/m³（I类）；TVOC≤0.45mg/m³'},
+  {code:'GB/T 34012-2017',name:'通风系统用空气净化装置',req:'PM2.5净化效率≥80%（C级以上）；臭氧增加量≤0.05mg/m³'},
+  {code:'ASHRAE 62.1-2022',name:'通风与可接受室内空气质量（美国）',req:'住宅最小新风量2.5L/s·人+0.3L/s·m²'}
+];
+
+// ============ PSYCHROMETRIC FUNCTIONS ============
+const P_ATM = 101325;
+function satPressure(t) { return t >= 0 ? 610.78 * Math.exp(17.269*t/(237.29+t)) : 610.78 * Math.exp(21.875*t/(265.5+t)); }
+function calcAH(t, rh) { const ps=satPressure(t), pv=rh/100*ps; return Math.max(0, 622*pv/(P_ATM-pv)); }
+function calcRH(t, w) { const pv=w/1000*P_ATM/(0.622+w/1000), ps=satPressure(t); return Math.min(100,Math.max(0,pv/ps*100)); }
+function calcEnthalpy(t, w) { return 1.005*t + w/1000*(2501+1.86*t); }
+function satHumidity(t) { return calcAH(t, 100); }
+function airState(t, rh) { const w=calcAH(t,rh); return {t:Math.round(t*10)/10, rh:Math.round(rh*10)/10, w:Math.round(w*100)/100, h:Math.round(calcEnthalpy(t,w)*100)/100}; }
+function airStateFromW(t, w) { const rh=calcRH(t,w); return {t:Math.round(t*10)/10, rh:Math.round(rh*10)/10, w:Math.round(w*100)/100, h:Math.round(calcEnthalpy(t,w)*100)/100}; }
+
+// ============ INIT ============
+let calcResult = null;
+
+function init() {
+  // Populate city select
+  const citySelect = document.getElementById('cityId');
+  Object.entries(cityDB).forEach(([id, c]) => {
+    const opt = document.createElement('option');
+    opt.value = id; opt.textContent = `${c.name}（${c.province}）`;
+    if (id === 'shanghai') opt.selected = true;
+    citySelect.appendChild(opt);
+  });
+  // Populate floor select
+  const floorSelect = document.getElementById('floor');
+  for (let i = -3; i <= 50; i++) {
+    if (i === 0) continue;
+    const opt = document.createElement('option');
+    opt.value = i; opt.textContent = i < 0 ? `B${Math.abs(i)}` : `${i}F`;
+    if (i === 10) opt.selected = true;
+    floorSelect.appendChild(opt);
+  }
+  // Form submit
+  document.getElementById('inputForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    runCalculation();
+  });
+}
+
+function updateMoisture() {
+  const sel = document.getElementById('activityLevel');
+  if (sel.value !== 'custom') {
+    document.getElementById('moisture').value = sel.value;
+  }
+}
+
+function getSeason(month) {
+  if ([2,3,4].includes(month)) return 'spring';
+  if ([5,6,7].includes(month)) return 'summer';
+  if ([8,9,10].includes(month)) return 'autumn';
+  return 'winter';
+}
+
+// ============ CALCULATION ============
+function runCalculation() {
+  const params = {
+    installLocation: document.getElementById('installLocation').value,
+    cityId: document.getElementById('cityId').value,
+    floor: parseInt(document.getElementById('floor').value),
+    channelType: document.getElementById('channelType').value,
+    roomArea: parseFloat(document.getElementById('roomArea').value),
+    roomHeight: parseFloat(document.getElementById('roomHeight').value),
+    occupants: parseInt(document.getElementById('occupants').value),
+    indoorTemp: { spring: parseFloat(document.getElementById('springTemp').value), summer: parseFloat(document.getElementById('summerTemp').value), autumn: parseFloat(document.getElementById('autumnTemp').value), winter: parseFloat(document.getElementById('winterTemp').value) },
+    indoorRH: { spring: parseFloat(document.getElementById('springRH').value), summer: parseFloat(document.getElementById('summerRH').value), autumn: parseFloat(document.getElementById('autumnRH').value), winter: parseFloat(document.getElementById('winterRH').value) },
+    envelopeU: parseFloat(document.getElementById('envelopeU').value),
+    infiltration: parseFloat(document.getElementById('infiltration').value),
+    moisture: parseFloat(document.getElementById('moisture').value),
+    windowArea: parseFloat(document.getElementById('windowArea').value)
+  };
+
+  const city = cityDB[params.cityId];
+  const roomVol = params.roomArea * params.roomHeight;
+  const byOccupants = params.occupants * 30;
+  const byVolume = roomVol * 0.7;
+  const freshAirVol = Math.max(byOccupants, byVolume);
+
+  // Monthly analysis
+  const monthly = [];
+  for (let m = 0; m < 12; m++) {
+    const season = getSeason(m);
+    const outT = city.temp[m], outRH = city.rh[m];
+    const inT = params.indoorTemp[season], inRH = params.indoorRH[season];
+    const outState = airState(outT, outRH);
+    const inState = airState(inT, inRH);
+    const eff = params.channelType === 'dual' ? 0.78 : 0;
+    const supplyT = outT + eff * (inT - outT);
+    const supplyW = outState.w + eff * (inState.w - outState.w);
+    const supplyState = airStateFromW(supplyT, Math.max(0, supplyW));
+
+    const moistFromPeople = params.occupants * params.moisture;
+    const infiltMoist = params.infiltration * roomVol * 1.2 * (outState.w - inState.w) / 1000 * 1000;
+    const totalMoist = moistFromPeople + Math.max(0, infiltMoist);
+    const freshAirMoistRemoval = freshAirVol * 1.2 * (inState.w - outState.w) / 1000 * 1000;
+    const netMoist = totalMoist + freshAirMoistRemoval;
+
+    let strategy = 'ventilation', dehumid = 0, humid = 0;
+    if (outState.w > inState.w + 2) {
+      if (netMoist > 50) { strategy = netMoist > 200 ? 'cooling_dehumid' : 'dehumidification'; dehumid = netMoist; }
+    } else if (outState.w < inState.w - 3 && inRH > 35 && season === 'winter' && outRH < 40) {
+      strategy = 'humidification'; humid = Math.abs(netMoist);
+    }
+
+    const sensible = Math.round(freshAirVol * 1.2 * 1.005 * (outT - inT) / 3.6);
+    const latent = Math.round(freshAirVol * 1.2 * (outState.w - inState.w) / 1000 * 2501 / 3.6);
+
+    monthly.push({ month: m+1, outState, inState, supplyState, strategy, dehumid: Math.max(0,dehumid), humid: Math.max(0,humid), sensible, latent });
+  }
+
+  // Seasonal strategy
+  const seasonalStrategy = {};
+  ['spring','summer','autumn','winter'].forEach(s => {
+    const sMonths = s==='spring'?[2,3,4]:s==='summer'?[5,6,7]:s==='autumn'?[8,9,10]:[11,0,1];
+    const sa = monthly.filter(a => sMonths.includes(a.month-1));
+    const hasD = sa.some(a => a.strategy==='dehumidification'||a.strategy==='cooling_dehumid');
+    const hasH = sa.some(a => a.strategy==='humidification');
+    const maxD = Math.max(...sa.map(a=>a.dehumid));
+    const maxH = Math.max(...sa.map(a=>a.humid));
+    if (hasD && maxD > 200) seasonalStrategy[s] = `需要直接膨胀式除湿新风机组运行，最大除湿量${maxD.toFixed(0)}g/h。建议采用DX除湿+再热模式`;
+    else if (hasD) seasonalStrategy[s] = `需要除湿运行，除湿量${maxD.toFixed(0)}g/h。全热交换可部分处理，高湿时段建议配合独立除湿机`;
+    else if (hasH) seasonalStrategy[s] = `空气干燥需加湿，加湿量${maxH.toFixed(0)}g/h。建议配置蒸发式加湿器`;
+    else seasonalStrategy[s] = '纯通风模式运行即可满足需求，全热交换回收能量';
+  });
+
+  // Device selection
+  const needDehumid = monthly.some(a => a.strategy==='dehumidification'||a.strategy==='cooling_dehumid');
+  let filtered;
+  if (needDehumid) {
+    filtered = deviceDB.filter(d => (d.type==='全热交换'||d.type==='直膨除湿新风') && d.vol>=freshAirVol*0.85 && d.vol<=freshAirVol*2.0);
+  } else if (params.channelType === 'dual') {
+    filtered = deviceDB.filter(d => d.type==='全热交换' && d.vol>=freshAirVol*0.85 && d.vol<=freshAirVol*2.0);
+  } else {
+    filtered = deviceDB.filter(d => d.type==='单向流' && d.vol>=freshAirVol*0.85 && d.vol<=freshAirVol*2.0);
+  }
+  if (filtered.length === 0) filtered = deviceDB.filter(d => d.type==='全热交换').slice(0, 5);
+  const devices = filtered.slice(0, 6);
+  const primaryDevice = devices[0] || deviceDB[0];
+
+  // Supply temp averages
+  const supplyTemp = {};
+  ['spring','summer','autumn','winter'].forEach(s => {
+    const sMonths = s==='spring'?[2,3,4]:s==='summer'?[5,6,7]:s==='autumn'?[8,9,10]:[11,0,1];
+    const sa = monthly.filter(a => sMonths.includes(a.month-1));
+    supplyTemp[s] = sa.length ? Math.round(sa.reduce((sum,a)=>sum+a.supplyState.t,0)/sa.length*10)/10 : 0;
+  });
+
+  calcResult = { params, city, freshAirVol, byOccupants, byVolume, roomVol, monthly, seasonalStrategy, devices, primaryDevice, supplyTemp, needDehumid };
+  renderResults();
+}
+
+// ============ RENDER ============
+function renderResults() {
+  const r = calcResult;
+  document.getElementById('placeholder').style.display = 'none';
+  document.getElementById('results').classList.add('visible');
+  document.getElementById('printDate').textContent = `计算日期：${new Date().toLocaleDateString('zh-CN')}`;
+
+  // Stats
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-box"><div class="label">计算所需新风量</div><div class="value">${r.freshAirVol.toFixed(0)} m³/h</div></div>
+    <div class="stat-box"><div class="label">推荐设备型号</div><div class="value">${r.primaryDevice.model}</div></div>
+    <div class="stat-box"><div class="label">夏季平均送风温度</div><div class="value">${r.supplyTemp.summer}°C</div></div>
+    <div class="stat-box"><div class="label">冬季平均送风温度</div><div class="value">${r.supplyTemp.winter}°C</div></div>
+  `;
+
+  // Monthly table
+  const mNames = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  const stMap = {ventilation:{t:'纯通风',c:'badge-green'},dehumidification:{t:'需除湿',c:'badge-amber'},cooling_dehumid:{t:'需DX除湿',c:'badge-red'},humidification:{t:'需加湿',c:'badge-blue'}};
+  let mHTML = '<table><thead><tr><th>月份</th><th>室外温度</th><th>室外湿度</th><th>室外含湿量</th><th>室内目标温度</th><th>室内目标湿度</th><th>送风温度</th><th>运行策略</th><th>除湿/加湿量</th><th>显热负荷</th><th>潜热负荷</th></tr></thead><tbody>';
+  r.monthly.forEach((a,i) => {
+    const st = stMap[a.strategy]||stMap.ventilation;
+    const dh = a.dehumid>0?`<span style="color:var(--amber-600)">-${a.dehumid.toFixed(0)}g/h</span>`:a.humid>0?`<span style="color:var(--blue-600)">+${a.humid.toFixed(0)}g/h</span>`:'<span style="color:var(--green-600)">—</span>';
+    mHTML += `<tr><td>${mNames[i]}</td><td>${a.outState.t}°C</td><td>${a.outState.rh}%</td><td>${a.outState.w.toFixed(1)}g/kg</td><td>${a.inState.t}°C</td><td>${a.inState.rh}%</td><td>${a.supplyState.t.toFixed(1)}°C</td><td><span class="badge ${st.c}">${st.t}</span></td><td>${dh}</td><td>${a.sensible}W</td><td>${a.latent}W</td></tr>`;
+  });
+  mHTML += '</tbody></table>';
+  document.getElementById('monthlyTable').innerHTML = mHTML;
+
+  // Strategy
+  const sLabels = {spring:['🌱 春季策略','sc-spring'],summer:['☀️ 夏季策略','sc-summer'],autumn:['🍂 秋季策略','sc-autumn'],winter:['❄️ 冬季策略','sc-winter']};
+  let sHTML = '';
+  Object.entries(sLabels).forEach(([k,[label,cls]]) => {
+    sHTML += `<div class="strategy-card ${cls}"><h4>${label}</h4><p>${r.seasonalStrategy[k]}</p></div>`;
+  });
+  document.getElementById('strategyGrid').innerHTML = sHTML;
+
+  // Draw psychrometric chart
+  drawPsychChart(r.monthly);
+
+  // Device table
+  let dHTML = '<table><thead><tr><th>品牌</th><th>国家</th><th>系列/型号</th><th>类型</th><th>风量</th><th>热交换效率</th><th>噪声</th><th>功率</th><th>参考价格</th></tr></thead><tbody>';
+  r.devices.forEach(d => {
+    const typeBadge = d.dehumid ? 'badge-red' : 'badge-slate';
+    dHTML += `<tr><td><b>${d.brand}</b></td><td>${d.country}</td><td><small style="color:var(--slate-400)">${d.series}</small><br><b>${d.model}</b></td><td><span class="badge ${typeBadge}">${d.type}</span></td><td>${d.vol}m³/h</td><td><span class="badge ${d.eff>=80?'badge-green':'badge-slate'}">${d.eff}%</span></td><td><span class="badge ${d.noise<=30?'badge-green':d.noise<=35?'badge-slate':'badge-red'}">${d.noise}dB</span></td><td>${d.power}W</td><td>¥${d.price}</td></tr>`;
+  });
+  dHTML += '</tbody></table>';
+  document.getElementById('deviceTable').innerHTML = dHTML;
+
+  // Energy advice
+  const annualFan = r.primaryDevice.power * 24 * 365 / 1000;
+  const winterLoads = r.monthly.filter(a=>[12,1,2].includes(a.month));
+  const summerLoads = r.monthly.filter(a=>[6,7,8].includes(a.month));
+  const avgWS = winterLoads.reduce((s,a)=>s+Math.abs(a.sensible),0)/Math.max(1,winterLoads.length);
+  const avgSS = summerLoads.reduce((s,a)=>s+Math.abs(a.sensible),0)/Math.max(1,summerLoads.length);
+  const avgSL = summerLoads.reduce((s,a)=>s+Math.abs(a.latent),0)/Math.max(1,summerLoads.length);
+  const energyAdvice = [
+    `【风机年电耗】${annualFan.toFixed(0)}kWh/年（约${(annualFan*0.6).toFixed(0)}元）`,
+    `【冬季新风热负荷】平均${avgWS.toFixed(0)}W，供暖季额外电耗约${(avgWS*24*120/3000/1000).toFixed(0)}kWh`,
+    `【夏季新风冷负荷】显热${avgSS.toFixed(0)}W + 潜热${avgSL.toFixed(0)}W`,
+    '【节能建议】安装CO₂传感器联动，按需通风可节省30-50%能耗',
+    '【节能建议】过渡季开启旁通模式，降低风机能耗约15%'
+  ];
+  if (r.primaryDevice.dehumid) energyAdvice.splice(3,0,`【除湿机组能耗】除湿运行时功率${r.primaryDevice.power}W，夏季3个月约增加电费${(r.primaryDevice.power*12*90/1000*0.6).toFixed(0)}元`);
+  renderList('energyList', energyAdvice);
+
+  // Operation advice
+  const opAdvice = [];
+  const minWT = Math.min(...winterLoads.map(a=>a.outState.t));
+  if (minWT < -10) { opAdvice.push(`【冬季】${r.city.name}冬季最低气温${minWT}°C，建议开启电辅热并降至中低档运行`); opAdvice.push('【冬季】极寒天气建议间歇运行（30分钟运行/10分钟停机）'); }
+  else if (minWT < 0) opAdvice.push(`【冬季】${r.city.name}冬季气温较低，建议中档运行，必要时开启电辅热`);
+  if (winterLoads.some(a=>a.outState.rh<40)) opAdvice.push('【冬季加湿】冬季室外空气干燥，建议配合加湿器使用');
+  if (r.needDehumid) { const maxD=Math.max(...summerLoads.map(a=>a.dehumid)); opAdvice.push(`【夏季除湿】夏季需除湿运行，最大除湿需求${maxD.toFixed(0)}g/h`); opAdvice.push(maxD>200?'【夏季除湿】建议采用直接膨胀式（DX）除湿新风机组':'【夏季除湿】全热交换配合独立除湿机即可满足需求'); }
+  opAdvice.push('【春秋季】过渡季节建议开启旁通模式直接引入新风，节省能耗');
+  if (r.params.floor > 20) opAdvice.push(`【高层注意】${r.params.floor}层风压较大，建议选择抗风压性能好的设备`);
+  opAdvice.push(r.params.channelType==='dual'?'【能耗】全热交换24小时运行年电费约500-1000元，可节省空调能耗30-40%':'【能耗】单向流无热回收，冬夏季额外空调能耗增加30-50%');
+  renderList('operationList', opAdvice);
+
+  // Installation advice
+  const locNames = {kitchen:'厨房',bathroom:'卫生间',equipment_platform:'设备平台',living_room:'客厅',dining_room:'餐厅',balcony:'阳台',bedroom:'卧室',hallway:'走廊'};
+  const locAdvice = {kitchen:['远离灶台≥1.5m，做好防油烟密封','进风口避开油烟排放口'],bathroom:['选择防潮型号，电气接线IP44以上','排风口设在淋浴区上方'],equipment_platform:['最佳位置，空间充裕便于检修','做好隔振降噪处理'],living_room:['建议安装在走廊吊顶，通过风管送风','确保净高≥2.4m'],dining_room:['送风口避开餐桌正上方','建议侧送风气流组织'],balcony:['做好防雨防晒处理','管路穿墙处密封保温'],bedroom:['送风口远离床头≥1.2m','优先选择噪声≤28dB设备'],hallway:['走廊吊顶常见安装位置','便于向各房间分配风管']};
+  const instAdvice = [`设备尺寸：${r.primaryDevice.dim}`,`检修方式：${r.primaryDevice.access}检修口，预留≥500mm检修空间`,...(locAdvice[r.params.installLocation]||[])];
+  if (r.params.floor > 20) instAdvice.push(`高层${r.params.floor}F：进排风口加装防风罩，管道加强固定`);
+  renderList('installList', instAdvice);
+
+  // Maintenance
+  const maintAdvice = ['初效滤网：每2-4周清洗，每3个月更换','HEPA高效滤网：每6-12个月更换，重污染地区缩短至4-6个月'];
+  if (r.primaryDevice.filter.includes('活性炭')) maintAdvice.push('活性炭滤网：每6个月更换');
+  if (r.primaryDevice.dehumid) { maintAdvice.push('除湿系统：每年检查冷媒压力，清洗蒸发器翅片'); maintAdvice.push('凝水盘：每月检查排水是否通畅'); }
+  if (r.city.rh.some(v=>v>75)) maintAdvice.push(`【${r.city.name}潮湿】每季度检查热交换芯体霉变，排水管路疏通`);
+  if (r.city.temp.some(t=>t<-10)) maintAdvice.push(`【${r.city.name}寒冷】入冬前检查预热器和化霜功能`);
+  maintAdvice.push('风管系统：每2-3年专业清洗，检查密封性（漏风率≤3%）');
+  renderList('maintenanceList', maintAdvice);
+
+  // Risks
+  const risks = [];
+  if (r.primaryDevice.noise > 30 && ['bedroom','living_room'].includes(r.params.installLocation)) risks.push(`⚠️ 噪声风险（高）：设备${r.primaryDevice.noise}dB(A)，安装在${locNames[r.params.installLocation]}，超过卧室限值30dB(A)`);
+  const coldSupply = winterLoads.find(a=>a.supplyState.t<12);
+  if (coldSupply) risks.push(`⚠️ 冬季冷风感（高）：送风温度低至${coldSupply.supplyState.t}°C，需配电辅热`);
+  if (summerLoads.some(a=>a.dehumid>100) && !r.primaryDevice.dehumid) risks.push('⚠️ 夏季潮湿（高）：全热交换无法完全处理潜热负荷');
+  if (r.params.installLocation==='kitchen') risks.push('⚠️ 油烟污染（高）：厨房油烟可能进入新风管道');
+  if (r.city.rh.some(v=>v>78)) risks.push(`⚠️ 凝露滴水（中）：${r.city.name}潮湿季节管道外壁易凝露`);
+  if (r.city.temp.some(t=>t<-15)) risks.push(`⚠️ 结霜停机（中）：${r.city.name}极寒天气热交换芯体可能结霜`);
+  if (r.params.floor > 30) risks.push(`⚠️ 高层风压（中）：${r.params.floor}层风压大，可能影响新风量和噪声`);
+  risks.push('⚠️ 维护成本（中）：滤网年更换费用约400-1200元');
+  renderList('riskList', risks);
+
+  // Standards
+  let stdHTML = '<table><thead><tr><th>规范编号</th><th>规范名称</th><th>主要参数要求</th></tr></thead><tbody>';
+  nationalStandards.forEach(s => { stdHTML += `<tr><td style="font-family:monospace;white-space:nowrap">${s.code}</td><td style="white-space:nowrap">${s.name}</td><td>${s.req}</td></tr>`; });
+  stdHTML += '</tbody></table>';
+  document.getElementById('standardsTable').innerHTML = stdHTML;
+}
+
+function renderList(id, items) {
+  document.getElementById(id).innerHTML = items.map(t => `<li>${t}</li>`).join('');
+}
+
+// ============ PSYCHROMETRIC CHART ============
+function drawPsychChart(monthly) {
+  const canvas = document.getElementById('psychChart');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const W = 800, H = 500;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  ctx.scale(dpr, dpr);
+
+  const mg = {t:40,r:60,b:60,l:60};
+  const cW = W-mg.l-mg.r, cH = H-mg.t-mg.b;
+  const tMin=-10, tMax=45, wMin=0, wMax=25;
+  const toX = t => mg.l + (t-tMin)/(tMax-tMin)*cW;
+  const toY = w => mg.t + cH - (w-wMin)/(wMax-wMin)*cH;
+
+  ctx.fillStyle = '#fafbfc'; ctx.fillRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 0.5;
+  for (let t=-10;t<=45;t+=5) { ctx.beginPath(); ctx.moveTo(toX(t),mg.t); ctx.lineTo(toX(t),mg.t+cH); ctx.stroke(); }
+  for (let w=0;w<=25;w+=5) { ctx.beginPath(); ctx.moveTo(mg.l,toY(w)); ctx.lineTo(mg.l+cW,toY(w)); ctx.stroke(); }
+
+  // Saturation curve
+  ctx.strokeStyle = '#1e40af'; ctx.lineWidth = 2; ctx.beginPath();
+  let started = false;
+  for (let t=tMin;t<=tMax;t+=0.5) { const ws=satHumidity(t); if(ws>wMax)break; if(!started){ctx.moveTo(toX(t),toY(ws));started=true;}else ctx.lineTo(toX(t),toY(ws)); }
+  ctx.stroke();
+
+  // RH curves
+  [20,40,60,80].forEach(rh => {
+    ctx.strokeStyle = rh===60?'#059669':'#9ca3af'; ctx.lineWidth = 0.8;
+    ctx.setLineDash(rh===60?[]:[4,4]); ctx.beginPath(); let s=false;
+    for(let t=tMin;t<=tMax;t+=0.5){const w=calcAH(t,rh);if(w>wMax)break;if(!s){ctx.moveTo(toX(t),toY(w));s=true;}else ctx.lineTo(toX(t),toY(w));}
+    ctx.stroke();
+    const lt=Math.min(tMax-2,35),lw=calcAH(lt,rh);
+    if(lw<=wMax){ctx.fillStyle='#6b7280';ctx.font='10px sans-serif';ctx.fillText(rh+'%',toX(lt)+2,toY(lw)-3);}
+  });
+  ctx.setLineDash([]);
+
+  // Axes
+  ctx.fillStyle='#374151';ctx.font='12px sans-serif';ctx.textAlign='center';
+  for(let t=-10;t<=45;t+=5) ctx.fillText(t+'',toX(t),mg.t+cH+20);
+  ctx.fillText('干球温度 (°C)',W/2,H-10);
+  ctx.textAlign='right';
+  for(let w=0;w<=25;w+=5) ctx.fillText(w+'',mg.l-8,toY(w)+4);
+  ctx.save();ctx.translate(15,H/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.fillText('含湿量 (g/kg)',0,0);ctx.restore();
+
+  // Title
+  ctx.fillStyle='#1f2937';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText('焓湿图 - 空气处理过程',W/2,20);
+
+  // Process points
+  const keyMonths = [1,4,7,10];
+  const colors = ['#3b82f6','#22c55e','#ef4444','#f59e0b'];
+  const labels = ['冬季(1月)','春季(4月)','夏季(7月)','秋季(10月)'];
+
+  keyMonths.forEach((m,i) => {
+    const a = monthly[m]; if(!a) return;
+    const pts = [{l:labels[i]+'室外',s:a.outState},{l:labels[i]+'送风',s:a.supplyState},{l:labels[i]+'室内',s:a.inState}];
+    ctx.strokeStyle = colors[i]; ctx.lineWidth = 2;
+    for(let j=0;j<pts.length-1;j++){
+      const x1=toX(pts[j].s.t),y1=toY(pts[j].s.w),x2=toX(pts[j+1].s.t),y2=toY(pts[j+1].s.w);
+      if(x1<mg.l||x1>mg.l+cW||x2<mg.l||x2>mg.l+cW) continue;
+      ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+      const ang=Math.atan2(y2-y1,x2-x1);
+      ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-8*Math.cos(ang-0.4),y2-8*Math.sin(ang-0.4));ctx.moveTo(x2,y2);ctx.lineTo(x2-8*Math.cos(ang+0.4),y2-8*Math.sin(ang+0.4));ctx.stroke();
+    }
+    pts.forEach(p=>{
+      const x=toX(p.s.t),y=toY(p.s.w);
+      if(x<mg.l||x>mg.l+cW||y<mg.t||y>mg.t+cH) return;
+      ctx.fillStyle=colors[i];ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();
+      ctx.font='10px sans-serif';ctx.textAlign='left';ctx.fillText(p.l,x+7,y-5);
+    });
+  });
+
+  // Legend
+  const lx=mg.l+cW-140,ly=mg.t+10;
+  ctx.fillStyle='rgba(255,255,255,0.9)';ctx.fillRect(lx-5,ly-5,110,75);
+  ctx.strokeStyle='#e5e7eb';ctx.lineWidth=1;ctx.strokeRect(lx-5,ly-5,110,75);
+  ['冬季','春季','夏季','秋季'].forEach((l,i)=>{
+    const y=ly+i*16+5;ctx.fillStyle=colors[i];ctx.beginPath();ctx.arc(lx+8,y,4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#374151';ctx.font='11px sans-serif';ctx.textAlign='left';ctx.fillText(l,lx+18,y+4);
+  });
+}
+
+// ============ CALC PROCESS VIEW ============
+function showCalcProcess() {
+  if (!calcResult) return;
+  const r = calcResult;
+  document.getElementById('mainView').classList.remove('active');
+  document.getElementById('calcView').classList.add('active');
+  document.getElementById('printDate2').textContent = `计算日期：${new Date().toLocaleDateString('zh-CN')}`;
+
+  const steps = [
+    {title:'1. 房间体积计算',formula:'V = A × H',params:`A = ${r.params.roomArea}m², H = ${r.params.roomHeight}m`,result:`V = ${r.roomVol.toFixed(1)} m³`},
+    {title:'2. 按人数法计算新风量（GB/T 18883）',formula:'Q₁ = N × q',params:`N = ${r.params.occupants}人, q = 30 m³/(h·人)`,result:`Q₁ = ${r.byOccupants} m³/h`},
+    {title:'3. 按换气次数法计算新风量（JGJ/T 440）',formula:'Q₂ = V × n',params:`V = ${r.roomVol.toFixed(1)}m³, n = 0.7 次/h`,result:`Q₂ = ${r.byVolume.toFixed(1)} m³/h`},
+    {title:'4. 确定设计新风量（取较大值）',formula:'Q = max(Q₁, Q₂)',params:`Q₁ = ${r.byOccupants}, Q₂ = ${r.byVolume.toFixed(1)}`,result:`Q = ${r.freshAirVol.toFixed(0)} m³/h`},
+    {title:'5. 全热交换送风温度',formula:'T_supply = T_out + η×(T_in - T_out)',params:`η = ${r.params.channelType==='dual'?'78%':'0%（单向流）'}`,result:'见逐月分析表'},
+    {title:'6. 室内湿负荷计算',formula:'W = N×w + Q_inf×ρ×(d_out-d_in)',params:`N=${r.params.occupants}人, w=${r.params.moisture}g/h`,result:'见逐月分析表'},
+    {title:'7. 显热负荷',formula:'Q_s = Q×ρ×c_p×ΔT/3600',params:`Q=${r.freshAirVol.toFixed(0)}m³/h, ρ=1.2, c_p=1.005`,result:'见逐月分析表'},
+    {title:'8. 潜热负荷',formula:'Q_l = Q×ρ×Δd×r/3600',params:`Q=${r.freshAirVol.toFixed(0)}m³/h, r=2501kJ/kg`,result:'见逐月分析表'},
+    {title:'9. 气象参数来源',formula:'典型气象年数据',params:`${r.city.name}，纬度${r.city.lat}°N，海拔${r.city.alt}m`,result:'全年12月逐月数据'}
+  ];
+  if (r.needDehumid) {
+    const maxD = Math.max(...r.monthly.map(a=>a.dehumid));
+    steps.push({title:'10. 除湿需求判断',formula:'d_out > d_in + 2g/kg → 需除湿',params:`最大除湿：${maxD.toFixed(0)}g/h`,result:maxD>200?'建议DX除湿新风机组':'全热交换+独立除湿机'});
+  }
+
+  let html = `
+    <div class="card"><div class="card-header"><h2>一、设计输入参数</h2></div><div class="card-content">
+      <div class="form-grid form-grid-4" style="font-size:0.85rem">
+        <div><span style="color:var(--slate-400)">城市：</span>${r.city.name}</div>
+        <div><span style="color:var(--slate-400)">楼层：</span>${r.params.floor>0?r.params.floor+'F':'B'+Math.abs(r.params.floor)}</div>
+        <div><span style="color:var(--slate-400)">面积：</span>${r.params.roomArea}m²</div>
+        <div><span style="color:var(--slate-400)">层高：</span>${r.params.roomHeight}m</div>
+        <div><span style="color:var(--slate-400)">人数：</span>${r.params.occupants}人</div>
+        <div><span style="color:var(--slate-400)">系统：</span>${r.params.channelType==='dual'?'全热交换':'单向流'}</div>
+        <div><span style="color:var(--slate-400)">散湿量：</span>${r.params.moisture}g/(h·人)</div>
+        <div><span style="color:var(--slate-400)">渗透风：</span>${r.params.infiltration}ACH</div>
+      </div>
+      <div class="form-grid form-grid-4" style="font-size:0.85rem;margin-top:12px;border-top:1px solid var(--slate-100);padding-top:12px">
+        <div><span style="color:var(--slate-400)">春季：</span>${r.params.indoorTemp.spring}°C/${r.params.indoorRH.spring}%</div>
+        <div><span style="color:var(--slate-400)">夏季：</span>${r.params.indoorTemp.summer}°C/${r.params.indoorRH.summer}%</div>
+        <div><span style="color:var(--slate-400)">秋季：</span>${r.params.indoorTemp.autumn}°C/${r.params.indoorRH.autumn}%</div>
+        <div><span style="color:var(--slate-400)">冬季：</span>${r.params.indoorTemp.winter}°C/${r.params.indoorRH.winter}%</div>
+      </div>
+    </div></div>
+
+    <div class="card"><div class="card-header"><h2>二、计算步骤</h2></div><div class="card-content"><div class="table-wrap">
+      <table><thead><tr><th>计算项目</th><th>公式</th><th>代入参数</th><th>结果</th></tr></thead><tbody>
+      ${steps.map(s=>`<tr><td><b>${s.title}</b></td><td style="font-family:monospace">${s.formula}</td><td>${s.params}</td><td><b>${s.result}</b></td></tr>`).join('')}
+      </tbody></table>
+    </div></div></div>
+
+    <div class="card"><div class="card-header"><h2>三、室外气象参数（${r.city.name}）</h2></div><div class="card-content"><div class="table-wrap">
+      <table><thead><tr><th>月份</th>${Array.from({length:12},(_,i)=>`<th style="text-align:center">${i+1}月</th>`).join('')}</tr></thead><tbody>
+      <tr><td><b>温度(°C)</b></td>${r.city.temp.map(t=>`<td style="text-align:center">${t}</td>`).join('')}</tr>
+      <tr><td><b>湿度(%)</b></td>${r.city.rh.map(v=>`<td style="text-align:center">${v}</td>`).join('')}</tr>
+      <tr><td><b>含湿量(g/kg)</b></td>${r.city.ah.map(v=>`<td style="text-align:center">${v}</td>`).join('')}</tr>
+      </tbody></table>
+    </div></div></div>
+
+    <div class="card"><div class="card-header"><h2>四、计算依据</h2></div><div class="card-content">
+      <ul class="advice-list" style="font-size:0.85rem">
+        <li>GB/T 18883-2022《室内空气质量标准》- 新风量≥30m³/(h·人)</li>
+        <li>GB 50736-2012《民用建筑供暖通风与空气调节设计规范》- 换气次数≥0.5次/h</li>
+        <li>JGJ/T 440-2018《住宅新风系统技术标准》- 取人员法和换气次数法较大值</li>
+        <li>GB/T 21087-2020《空气-空气能量回收装置》- 全热交换效率≥70%</li>
+        <li>ASHRAE 62.1-2022 通风与可接受室内空气质量</li>
+      </ul>
+    </div></div>
+  `;
+  document.getElementById('calcProcessContent').innerHTML = html;
+}
+
+function showMain() {
+  document.getElementById('calcView').classList.remove('active');
+  document.getElementById('mainView').classList.add('active');
+}
+
+// Init on load
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
